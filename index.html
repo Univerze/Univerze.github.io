@@ -43,6 +43,7 @@
         .badge-peak { background-color: #fae8ff; color: #86198f; border-color: #f5d0fe; }
         .badge-ai-ok { background-color: #dcfce7; color: #166534; border-color: #bbf7d0; }
         .badge-format { background-color: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+        .badge-location { background-color: #ecfeff; color: #0e7490; border-color: #cffafe; }
         
         .maturite-drink { background-color: #dcfce7; color: #166534; border-color: #bbf7d0; }
         .maturite-keep { background-color: #fef9c3; color: #854d0e; border-color: #fef08a; }
@@ -269,6 +270,12 @@
                 <option value="Demi-bouteille">Demi-bouteille (37,5cl)</option>
             </select>
 
+            <label>Emplacement *</label>
+            <select id="b-location">
+                <option value="Cave">Cave</option>
+                <option value="Maison">Maison</option>
+            </select>
+
             <label>Appellation / Région *</label>
             <input type="text" id="b-appellation" placeholder="ex: AOC Alsace, Meursault, Bordeaux...">
 
@@ -346,8 +353,8 @@
     </div>
 
     <script>
-        let existingV21 = localStorage.getItem('my_wine_cellar_v21');
-        let bottles = JSON.parse(localStorage.getItem('my_wine_cellar_v22') || existingV21 || '[]');
+        let existingV22 = localStorage.getItem('my_wine_cellar_v22');
+        let bottles = JSON.parse(localStorage.getItem('my_wine_cellar_v23') || existingV22 || '[]');
         let currentFilter = 'Tous';
         let currentMaturityFilter = 'Tous';
         let geminiApiKey = localStorage.getItem('gemini_api_key') || '';
@@ -369,7 +376,7 @@
         }
 
         function saveToStorage() {
-            localStorage.setItem('my_wine_cellar_v22', JSON.stringify(bottles));
+            localStorage.setItem('my_wine_cellar_v23', JSON.stringify(bottles));
             renderCave();
         }
 
@@ -387,14 +394,17 @@
             return 'Bouteille';
         }
 
-        // CALCULATEUR DE MATURITE BASÉ SUR ANNEE DE RECOLTE OU DATE D'ACHAT (NON MILLESIME)
+        function normalizeBottleLocation(location) {
+            if (location === 'Maison') return 'Maison';
+            return 'Cave';
+        }
+
         function getBottleMaturityStatus(b) {
             const currentYear = new Date().getFullYear();
             let refYear = parseInt(b.year) || parseInt(b.purchaseDate);
             let peakStr = b.customPeak || (b.aiProfile && b.aiProfile.apogee) || '';
 
             if (!refYear) {
-                // S'il n'y a ni année ni date d'achat, on se base sur l'année en cours
                 refYear = currentYear;
             }
 
@@ -406,7 +416,6 @@
             let startYear = parseInt(years[0]);
             let endYear = years.length > 1 ? parseInt(years[1]) : startYear + 2;
 
-            // Si le vin est non millésimé (ex: Champagne NM) et qu'on a une date d'achat, l'apogée IA est souvent relative à l'achat/consommation
             if (!b.year && b.purchaseDate) {
                 startYear = parseInt(b.purchaseDate) + (startYear - refYear);
                 endYear = parseInt(b.purchaseDate) + (endYear - refYear);
@@ -612,6 +621,7 @@
             bottles.forEach((b, index) => {
                 let normType = normalizeBottleType(b.type);
                 let normFormat = normalizeBottleFormat(b.format);
+                let normLoc = normalizeBottleLocation(b.location);
                 
                 let matchType = (currentFilter === 'Tous') || 
                                 (currentFilter === 'Autres' && normType === 'Autres') ||
@@ -637,6 +647,8 @@
                 else if (normType === 'Rosé') { typeClass = 'type-rose'; typeTextClean = 'Rosé'; }
                 else if (normType.includes('Champagne')) { typeClass = 'type-champagne'; typeTextClean = 'Champagne'; }
 
+                let locIcon = normLoc === 'Maison' ? '🏠' : '🍷';
+
                 html += `
                     <div class="bottle-item" onclick="openDetails(${index})">
                         <div class="bottle-info">
@@ -645,6 +657,7 @@
                             <div style="display:flex; gap:6px; margin-top:6px; align-items:center; flex-wrap:wrap;">
                                 <span class="${badgeClass}">${yearDisplay}</span>
                                 <span class="badge badge-format">${normFormat}</span>
+                                <span class="badge badge-location">${locIcon} ${normLoc}</span>
                                 <span class="badge ${mat.class}">${mat.label}</span>
                                 <span class="badge" style="background:#f1f5f9;">Qté: ${b.qty}</span>
                                 ${hasRealAI ? `<span class="badge badge-ai-ok">✨ Fiche IA</span>` : ''}
@@ -843,7 +856,6 @@ Renvoie STRICTEMENT un objet JSON valide sans aucun texte autour avec cette stru
                 document.getElementById('b-appellation').value = parsed.appellation || "";
                 document.getElementById('b-year').value = parsed.year || "";
                 
-                // Si pas de millésime détecté, on suggère l'année en cours comme date d'achat par défaut
                 if (!parsed.year) {
                     document.getElementById('b-purchase-date').value = new Date().getFullYear();
                 }
@@ -937,6 +949,7 @@ Renvoie STRICTEMENT un objet JSON valide avec cette structure exacte :
                     name: scannedData.name,
                     type: normalizeBottleType(scannedData.type),
                     format: 'Bouteille',
+                    location: 'Cave',
                     appellation: scannedData.appellation || 'France',
                     year: scannedData.year || '',
                     purchaseDate: scannedData.year ? '' : new Date().getFullYear().toString(),
@@ -1031,6 +1044,7 @@ Renvoie STRICTEMENT un objet JSON valide :
                 name: item.nom,
                 type: normalizeBottleType(item.type),
                 format: 'Bouteille',
+                location: 'Cave',
                 appellation: 'France',
                 year: '',
                 purchaseDate: new Date().getFullYear().toString(),
@@ -1147,6 +1161,7 @@ Renvoie STRICTEMENT un objet JSON valide :
                 document.getElementById('b-name').value = b.name;
                 document.getElementById('b-type').value = normalizeBottleType(b.type);
                 document.getElementById('b-format').value = normalizeBottleFormat(b.format);
+                document.getElementById('b-location').value = normalizeBottleLocation(b.location);
                 document.getElementById('b-appellation').value = b.appellation;
                 document.getElementById('b-year').value = b.year || '';
                 document.getElementById('b-purchase-date').value = b.purchaseDate || '';
@@ -1160,6 +1175,7 @@ Renvoie STRICTEMENT un objet JSON valide :
                 document.getElementById('b-name').value = '';
                 document.getElementById('b-type').value = 'Rouge';
                 document.getElementById('b-format').value = 'Bouteille';
+                document.getElementById('b-location').value = 'Cave';
                 document.getElementById('b-appellation').value = '';
                 document.getElementById('b-year').value = '';
                 document.getElementById('b-purchase-date').value = new Date().getFullYear();
@@ -1178,6 +1194,7 @@ Renvoie STRICTEMENT un objet JSON valide :
             let name = document.getElementById('b-name').value.trim();
             let type = normalizeBottleType(document.getElementById('b-type').value);
             let format = normalizeBottleFormat(document.getElementById('b-format').value);
+            let location = normalizeBottleLocation(document.getElementById('b-location').value);
             let appellation = document.getElementById('b-appellation').value.trim();
             let year = document.getElementById('b-year').value.trim();
             let purchaseDate = document.getElementById('b-purchase-date').value.trim();
@@ -1193,7 +1210,7 @@ Renvoie STRICTEMENT un objet JSON valide :
             }
 
             let existingProfile = (editId !== '' && bottles[editId]) ? bottles[editId].aiProfile : null;
-            let bottleData = { name, type, format, appellation, year, purchaseDate, qty, userNote, customFood, customPeak, aiProfile: existingProfile };
+            let bottleData = { name, type, format, location, appellation, year, purchaseDate, qty, userNote, customFood, customPeak, aiProfile: existingProfile };
 
             const saveBtn = document.getElementById('btn-save-bottle');
             if (!existingProfile) {
@@ -1223,13 +1240,11 @@ Renvoie STRICTEMENT un objet JSON valide :
             openDetails(targetIndex);
         }
 
-        // FONCTION DE DUPLICATION DE FICHE DE VIN
         function duplicateBottle(index) {
             let source = bottles[index];
-            // On clone l'objet pour créer une nouvelle fiche indépendante
             let clone = JSON.parse(JSON.stringify(source));
             clone.name = `${source.name} (Copie)`;
-            clone.qty = 1; // Remet par défaut à 1 ou garde la quantité selon préférence
+            clone.qty = 1;
             
             bottles.push(clone);
             saveToStorage();
@@ -1274,6 +1289,8 @@ Renvoie STRICTEMENT un objet JSON valide :
             let b = bottles[index];
             let displayType = normalizeBottleType(b.type);
             let displayFormat = normalizeBottleFormat(b.format);
+            let displayLoc = normalizeBottleLocation(b.location);
+            let locIcon = displayLoc === 'Maison' ? '🏠' : '🍷';
             let yearDisplay = b.year ? b.year : (b.purchaseDate ? `Achat ${b.purchaseDate}` : 'Non millésimé');
             let mat = getBottleMaturityStatus(b);
             let p = b.aiProfile;
@@ -1340,6 +1357,7 @@ Renvoie STRICTEMENT un objet JSON valide :
                         <h4>4. Caractéristiques techniques</h4>
                         <table class="tech-table">
                             <tr><td>Format</td><td>${displayFormat}</td></tr>
+                            <tr><td>Emplacement</td><td>${locIcon} ${displayLoc}</td></tr>
                             <tr><td>Date d'achat</td><td>${b.purchaseDate ? b.purchaseDate : 'Non renseignée'}</td></tr>
                             <tr><td>Statut Maturité</td><td><span class="badge ${mat.class}">${mat.label}</span></td></tr>
                             <tr><td>Type / Sucrosité</td><td>${ft.style || displayType}</td></tr>
@@ -1389,6 +1407,7 @@ Renvoie STRICTEMENT un objet JSON valide :
                         <div style="display:flex; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
                             <span class="badge">${displayType}</span>
                             <span class="badge badge-format">${displayFormat}</span>
+                            <span class="badge badge-location">${locIcon} ${displayLoc}</span>
                             <span class="badge ${mat.class}">${mat.label}</span>
                         </div>
                         <h2 style="margin-top: 4px;">${b.name}</h2>
@@ -1489,6 +1508,7 @@ Renvoie STRICTEMENT un objet JSON valide :
                     nom: b.name,
                     type: normalizeBottleType(b.type),
                     format: normalizeBottleFormat(b.format),
+                    emplacement: normalizeBottleLocation(b.location),
                     appellation: b.appellation,
                     annee: b.year || `Achat ${b.purchaseDate || 'NM'}`,
                     stock: b.qty
@@ -1531,6 +1551,7 @@ Renvoie STRICTEMENT un objet JSON valide :
                     let badgeClass = r.niveau === 'Accord Parfait' ? 'badge-perfect' : (r.niveau === 'Très bon accord' ? 'badge-good' : 'badge-alt');
                     let safeName = b.name.replace(/'/g, "\\'");
                     let fmt = normalizeBottleFormat(b.format);
+                    let loc = normalizeBottleLocation(b.location);
 
                     html += `
                         <div class="card" style="background: var(--surface); margin-bottom: 10px; border-left: 4px solid var(--primary);">
@@ -1538,7 +1559,7 @@ Renvoie STRICTEMENT un objet JSON valide :
                                 <strong>${b.name}</strong>
                                 <span class="badge ${badgeClass}" style="white-space:nowrap;">${r.niveau}</span>
                             </div>
-                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">${normalizeBottleType(b.type)} • ${fmt} • ${b.appellation} (${b.year || 'NM'}) • Stock : ${b.qty}</p>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">${normalizeBottleType(b.type)} • ${fmt} • ${loc} • ${b.appellation} (${b.year || 'NM'}) • Stock : ${b.qty}</p>
                             <p style="font-size: 0.88rem; margin-top: 8px; line-height:1.4;">💡 ${r.explication}</p>
                             <button class="btn" style="margin-top: 10px; padding: 8px; font-size: 0.85rem;" onclick="openBottleTonight('${safeName}')">Ouvrir 1 unité ce soir 🍾</button>
                         </div>
