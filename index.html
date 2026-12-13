@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#722f37">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%234a1c22'/%3E%3Crect x='8' y='8' width='176' height='176' rx='36' fill='none' stroke='%23b8860b' stroke-opacity='0.55' stroke-width='4'/%3E%3Cpath d='M62 42h68v38c0 20.5-15.2 37.5-34 40.3V144h22v12H74v-12h22v-23.7c-18.8-2.8-34-19.8-34-40.3V42z' fill='%23ffffff'/%3E%3Cpath d='M70 76h52v4c0 16.6-11.7 30-26 30s-26-13.4-26-30v-4z' fill='%23722f37'/%3E%3Ccircle cx='126' cy='46' r='5' fill='%23f5c542'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%234a1c22'/%3E%3Crect x='8' y='8' width='176' height='176' rx='36' fill='none' stroke='%23b8860b' stroke-opacity='0.55' stroke-width='4'/%3E%3Cpath d='M62 42h68v38c0 20.5-15.2 37.5-34 40.3V144h22v12H74v-12h22v-23.7c-18.8-2.8-34-19.8-34-40.3V42z' fill='%23ffffff'/%3E%3Cpath d='M70 76h52v4c0 16.6-11.7 30-26 30s-26-13.4-26-30v-4z' fill='%23722f37'/%3E%3Ccircle cx='126' cy='46' r='5' fill='%23f5c542'/%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Ma%20Cave%20%26%20Sommelier%20IA%22%2C%22short_name%22%3A%22Ma%20Cave%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%23722f37%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%25234a1c22%27%2F%253E%253Crect%2520x%3D%278%27%2520y%3D%278%27%2520width%3D%27176%27%2520height%3D%27176%27%2520rx%3D%2736%27%2520fill%3D%27none%27%2520stroke%3D%27%2523b8860b%27%2520stroke-opacity%3D%270.55%27%2520stroke-width%3D%274%27%2F%253E%253Cpath%2520d%3D%27M62%2042h68v38c0%2020.5-15.2%2037.5-34%2040.3V144h22v12H74v-12h22v-23.7c-18.8-2.8-34-19.8-34-40.3V42z%27%2520fill%3D%27%2523ffffff%27%2F%253E%253Cpath%2520d%3D%27M70%2076h52v4c0%2016.6-11.7%2030-26%2030s-26-13.4-26-30v-4z%27%2520fill%3D%27%2523722f37%27%2F%253E%253Ccircle%2520cx%3D%27126%27%2520cy%3D%2746%27%2520r%3D%275%27%2520fill%3D%27%2523f5c542%27%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
     <title>Ma Cave & Sommelier IA</title>
     <style>
         :root {
@@ -353,8 +357,8 @@
     </div>
 
     <script>
-        let existingV22 = localStorage.getItem('my_wine_cellar_v22');
-        let bottles = JSON.parse(localStorage.getItem('my_wine_cellar_v23') || existingV22 || '[]');
+        let existingV23 = localStorage.getItem('my_wine_cellar_v23');
+        let bottles = JSON.parse(localStorage.getItem('my_wine_cellar_v24') || existingV23 || '[]');
         let currentFilter = 'Tous';
         let currentMaturityFilter = 'Tous';
         let geminiApiKey = localStorage.getItem('gemini_api_key') || '';
@@ -376,7 +380,7 @@
         }
 
         function saveToStorage() {
-            localStorage.setItem('my_wine_cellar_v23', JSON.stringify(bottles));
+            localStorage.setItem('my_wine_cellar_v24', JSON.stringify(bottles));
             renderCave();
         }
 
